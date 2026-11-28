@@ -1,0 +1,16 @@
+{
+  "name": "DartTracker",
+  "short_name": "Darts",
+  "description": "Retro terminal darts scorer for 301 / 501",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020b04",
+  "theme_color": "#020b04",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

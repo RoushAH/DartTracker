@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>DartTracker</title>
+  <meta name="description" content="Retro terminal darts scorer for 301 / 501">
+  <meta name="theme-color" content="#020b04">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preload" href="fonts/VT323.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="crt">
+    <header class="topbar">
+      <div class="title"><span class="logo">DARTTRACKER</span> <span id="matchInfo" class="dim"></span></div>
+      <nav class="topbuttons">
+        <button type="button" id="btnTheme" title="Switch phosphor colour">[COLOUR]</button>
+        <button type="button" id="btnKeypad" title="Toggle on-screen keypad">[KEYPAD]</button>
+        <button type="button" id="btnHelp" title="Help">[HELP]</button>
+        <button type="button" id="btnNew" title="New match">[NEW]</button>
+      </nav>
+    </header>
+
+    <main id="board" class="board" aria-live="polite"></main>
+
+    <section class="console">
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <form id="entryForm" class="prompt" autocomplete="off">
+        <label for="entry" id="promptLabel" class="prompt-label">&gt;</label>
+        <input id="entry" name="entry" type="text" spellcheck="false" autocapitalize="characters"
+               autocorrect="off" enterkeyhint="send" aria-label="Score entry">
+        <span class="cursor" aria-hidden="true">█</span>
+      </form>
+    </section>
+
+    <section id="keypad" class="keypad" hidden>
+      <button type="button" data-key="D" class="mod">DBL</button>
+      <button type="button" data-key="T" class="mod">TRB</button>
+      <button type="button" data-key="B" class="mod">BULL</button>
+      <button type="button" data-key="BACK" class="fn">⌫</button>
+
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" data-key="UNDO" class="fn">UNDO</button>
+
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="SPACE" class="fn">NEXT<br><small>DART</small></button>
+
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="ENTER" class="enter">ENTER</button>
+
+      <button type="button" data-key="CLEAR" class="fn">CLR</button>
+      <button type="button" data-key="0" class="wide">0</button>
+    </section>
+  </div>
+
+  <!-- New match setup -->
+  <dialog id="setup" class="panel">
+    <form id="setupForm" method="dialog">
+      <h2>&gt; NEW MATCH_</h2>
+      <fieldset>
+        <legend>GAME</legend>
+        <label class="radio"><input type="radio" name="start" value="301"> 301</label>
+        <label class="radio"><input type="radio" name="start" value="501" checked> 501</label>
+        <label class="radio"><input type="checkbox" name="doubleOut" checked> DOUBLE OUT</label>
+      </fieldset>
+      <fieldset>
+        <legend>PLAYERS</legend>
+        <div id="playerInputs" class="players"></div>
+        <div class="row">
+          <button type="button" id="addPlayer">[+ ADD]</button>
+          <button type="button" id="removePlayer">[- REMOVE]</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>MATCH</legend>
+        <label>FIRST TO <input type="number" name="legsToWin" min="1" max="11" value="3" inputmode="numeric"> LEGS WINS A SET</label>
+        <label>FIRST TO <input type="number" name="setsToWin" min="1" max="11" value="1" inputmode="numeric"> SETS WINS THE MATCH</label>
+      </fieldset>
+      <div class="row end">
+        <button type="button" id="cancelSetup">[CANCEL]</button>
+        <button type="submit" class="primary">[GAME ON]</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Help -->
+  <dialog id="help" class="panel">
+    <h2>&gt; HELP_</h2>
+    <pre>
+ENTER A TURN, THEN PRESS ENTER:
+
+  <b>110</b>            TOTAL FOR THE TURN
+  <b>T20 D20 10</b>     EACH DART, SPACE BETWEEN
+  <b>T</b>n  TREBLE     <b>D</b>n  DOUBLE     <b>n</b>  SINGLE
+  <b>B</b>   BULL (25)  <b>DB</b>  DOUBLE BULL (50)
+  <b>0</b>   MISS
+
+  FEWER THAN 3 DARTS = THE REST MISSED
+  (OR YOU CHECKED OUT EARLY).
+
+RULES: FINISH EXACTLY ON A DOUBLE (OR DB).
+GOING BELOW 0, LEAVING 1, OR HITTING 0
+WITHOUT A DOUBLE IS A BUST - SCORE RESETS.
+
+COMMANDS:
+  <b>UNDO</b> / <b>U</b>       TAKE BACK LAST TURN
+  <b>NEW</b>            NEW MATCH SETUP
+  <b>REMATCH</b>        SAME PLAYERS, FRESH MATCH
+  <b>HELP</b> / <b>?</b>       THIS SCREEN
+    </pre>
+    <form method="dialog" class="row end"><button class="primary">[OK]</button></form>
+  </dialog>
+
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
